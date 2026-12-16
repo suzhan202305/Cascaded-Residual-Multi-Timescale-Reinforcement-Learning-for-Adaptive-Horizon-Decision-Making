@@ -1,0 +1,12 @@
+defaults:
+  - common
+  - _self_
+
+experiment: ours
+
+agent:
+  _target_: agents.ours.DrQV2Agent
+  nstep: ${nstep}
+  consistency_horizon: ${nstep}
+  consistency_weight: 1.0
+  gammas: [0.5000, 0.8120, 0.9293, 0.9734, 0.9900]

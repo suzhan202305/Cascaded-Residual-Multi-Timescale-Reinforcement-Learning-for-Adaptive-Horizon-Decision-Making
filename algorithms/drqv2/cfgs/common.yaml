@@ -1,0 +1,55 @@
+defaults:
+  - _self_
+  - task@_global_: quadruped_walk
+  - override hydra/launcher: basic
+
+# task settings
+frame_stack: 3
+action_repeat: 2
+discount: 0.99
+# train settings
+final_eval: true
+num_seed_frames: 4000
+# eval
+eval_every_frames: 10000  # DMC training frames.
+eval_every_steps: null  # CARLA decision steps; default 5000.
+num_eval_episodes: 10
+# snapshot
+save_snapshot: true
+# replay buffer
+replay_buffer_size: 1000000
+replay_buffer_num_workers: 4
+nstep: 3
+batch_size: 256
+# misc
+seed: 1
+device: cuda
+use_tb: true
+# experiment
+experiment: ours
+# agent
+lr: 1e-4
+feature_dim: 50
+
+agent:
+  _target_: agents.ours.DrQV2Agent
+  obs_shape: ??? # to be specified later
+  action_shape: ??? # to be specified later
+  device: ${device}
+  lr: ${lr}
+  critic_target_tau: 0.01
+  update_every_steps: 2
+  use_tb: ${use_tb}
+  num_expl_steps: 2000
+  hidden_dim: 1024
+  feature_dim: ${feature_dim}
+  stddev_schedule: ${stddev_schedule}
+  stddev_clip: 0.3
+
+# Local launcher and TPAMI output paths; learning settings above match upstream.
+hydra:
+  run:
+    dir: runs/drqv2/${task_name}/${experiment}/seed${seed}
+  sweep:
+    dir: runs/drqv2/${task_name}/${experiment}/sweeps/${now:%Y.%m.%d}/${now:%H%M%S}
+    subdir: ${hydra.job.num}

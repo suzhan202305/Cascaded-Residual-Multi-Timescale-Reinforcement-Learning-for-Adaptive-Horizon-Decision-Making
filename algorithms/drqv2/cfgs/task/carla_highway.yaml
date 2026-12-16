@@ -1,0 +1,8 @@
+defaults:
+  - medium
+  - _self_
+
+task_name: carla_highway
+action_repeat: 4
+frame_stack: 1
+num_train_frames: 400000
